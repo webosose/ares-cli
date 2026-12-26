@@ -177,9 +177,9 @@ function getParams() {
                 params[k] = data[k];
             }
         } catch (err) {
-            const tokens = strParam.split('=');
-            if (tokens.length === 2) {
-                params[tokens[0]] = tokens[1];
+            const separator = strParam.indexOf('=');
+            if (separator !== -1) {
+                params[strParam.slice(0, separator)] = strParam.slice(separator + 1);
             } else {
                 log.warn('Ignoring invalid arguments:', strParam);
             }
