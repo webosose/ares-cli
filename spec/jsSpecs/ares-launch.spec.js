@@ -41,6 +41,22 @@ describe(aresCmd + ' -v', function() {
     });
 });
 
+describe(aresCmd + ' -p', function() {
+    it('Preserves equals signs in parameter values', function() {
+        const url = 'https://example.com/app?lang=en&mode=tv';
+        // Run the CLI in isolation and capture the arguments before any device access.
+        const script = `
+            require('./lib/launch').launch = (options, id, params) => console.log(JSON.stringify(params));
+            process.argv = ['node', 'ares-launch', 'com.example.app', '-p', process.argv[1]];
+            require('./bin/ares-launch');
+        `;
+        const output = require('child_process').execFileSync(process.execPath, ['-e', script, 'url=' + url], {
+            cwd: path.resolve(__dirname, '../..'), encoding: 'utf8'
+        });
+        expect(JSON.parse(output)).toEqual({url: url});
+    });
+});
+
 describe(aresCmd, function() {
     it("Add device with ares-setup-device", function(done) {
         common.resetDeviceList()
