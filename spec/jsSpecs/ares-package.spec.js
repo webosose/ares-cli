@@ -408,8 +408,27 @@ describe(aresCmd + ' --app-exclude(-e)', function() {
 
     afterEach(function(done) {
         common.removeOutDir(tmpFilePath);
+        common.removeOutDir(path.join(sampleAppPath, "assets/tizen"));
+        common.removeOutDir(path.join(sampleAppPath, "assets/webos"));
+        common.removeOutDir(path.join(sampleAppPath, "other"));
         common.removeOutDir(outputPath);
         done();
+    });
+
+    it('Excludes only the specified app-relative directory', function(done) {
+        const directories = ["assets/tizen", "assets/webos", "other/assets/tizen"];
+        directories.forEach(function(dir) {
+            fs.mkdirSync(path.join(sampleAppPath, dir), {recursive: true});
+            fs.writeFileSync(path.join(sampleAppPath, dir, "image.txt"), "sample");
+        });
+        exec(cmd + ` -e assets/tizen ${sampleAppPath} -r -o ${outputPath}`, function(error) {
+            const app = path.join(appPathByRom, "com.webos.sample.app");
+            expect(error).toBeNull();
+            expect(fs.existsSync(path.join(app, "assets/tizen"))).toBe(false);
+            expect(fs.existsSync(path.join(app, "assets/webos/image.txt"))).toBe(true);
+            expect(fs.existsSync(path.join(app, "other/assets/tizen/image.txt"))).toBe(true);
+            done();
+        });
     });
 
     it('Check the application but do not pacakge', function(done) {
