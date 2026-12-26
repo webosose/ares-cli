@@ -245,7 +245,7 @@ describe(aresCmd + ' --template', function() {
     });
 
     it('hosted_webapp : generate hosted template app', function(done) {
-        const url = "http://www.google.com";
+        const url = "https://example.com/app?lang=en&mode=tv";
         exec(cmd + ` -t hosted_webapp -p "url=${url}" ${sampleAppPath}`, function (error, stdout, stderr) {
             if (stderr && stderr.length > 0) {
                 common.detectNodeMessage(stderr);
